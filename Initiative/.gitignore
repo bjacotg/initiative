@@ -1,0 +1,26 @@
+#-*- Java -*-
+#
+# gitignore file for Java / Maven projects
+#
+# Binaries
+*.class
+*.jar
+*.war
+*.ear
+
+# Maven
+target/
+
+# IDE specific
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# Secrets
+db.properties

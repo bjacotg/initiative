@@ -36,13 +36,12 @@
             }
             String signature = request.getParameter("Sign");
             if (signature != null) {
-                 Initiative init = new Initiative(Long.parseLong(signature));
-                
-                if (user.sign(init)) {
-        %> Congratulations, you have made your citizen duty!<% 
-                      } else {
-        %>Sorry, it seems that the system could not fulfill your query.<%                           }
-
+                Initiative init = new Initiative(Long.parseLong(signature));
+                if (init.addVote(user)) {
+        %> Congratulations, you have made your citizen duty!<%
+                } else {
+        %>Sorry, it seems that the system could not fulfill your query.<%
+                }
             }
             result = Initiative.getInitiative();
             meta = result.getMetaData();

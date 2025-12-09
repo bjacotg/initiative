@@ -14,16 +14,14 @@ DROP TABLE IF EXISTS Comitee;
 
 CREATE TABLE Voter(
 	Id char(40),
-	Password char(32),
-        Salt char(16),
-        CONSTRAINT PKVoter PRIMARY KEY(Id)
+	Password char(60),
+    CONSTRAINT PKVoter PRIMARY KEY(Id)
 );
 
 CREATE TABLE Comitee(
 	Id char(40),
-	Password char(32),
-        Salt char(16),
-        CONSTRAINT PKComitee PRIMARY KEY(Id)
+	Password char(60),
+    CONSTRAINT PKComitee PRIMARY KEY(Id)
 );
 
 
@@ -38,14 +36,13 @@ CREATE TABLE Initiative(
 
 CREATE TABLE Vote(
     Initiative integer,
-    HashId char(32),
+    HashId varchar(64),
     CONSTRAINT PKVote PRIMARY KEY(Initiative, HashId),
     CONSTRAINT FKVoteInit FOREIGN KEY(Initiative) REFERENCES Initiative (InitID)
 );
 
-
-INSERT INTO Comitee (Id, Password, Salt) VALUES ('SVP', 'SVP', 'SVP');
-INSERT INTO Comitee (Id, Password, Salt) VALUES ('Green', '', '');
-INSERT INTO Comitee (Id, Password, Salt) VALUES ('Jacqueline Pitre', '', '');
+INSERT INTO Comitee (Id, Password) VALUES ('SVP', '$2a$12$IpRkauytlQYrod2mAW9ZTecLmIKFUYwbNdKTR4MHucMXM/uGwN/H.');
+INSERT INTO Comitee (Id, Password) VALUES ('Green', '');
+INSERT INTO Comitee (Id, Password) VALUES ('Jacqueline Pitre', '');
 
 SET AUTOCOMMIT = 0;

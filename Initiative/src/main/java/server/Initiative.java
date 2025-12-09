@@ -1,12 +1,7 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package server;
 
-
 import database.Messenger;
-import java.security.MessageDigest;
+import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -14,11 +9,10 @@ import java.sql.SQLException;
 import java.util.Random;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import org.apache.commons.codec.binary.Hex;
 
-/**
- *
- * @author bastienjacot-guillarmod
- */
 public class Initiative {
     private static final Logger log = Logger.getLogger(Initiative.class.getName());
     public final long id;
@@ -62,24 +56,34 @@ public class Initiative {
         }                        
     }
     public static ResultSet getInitiative() throws SQLException{
-        return msgr.query("SELECT Initiative.InitID, Initiative.InitName, Comitee.Id FROM Initiative INNER JOIN Comitee ON Initiative.ComiteeID = Comitee.Id");
+        PreparedStatement stmt = msgr.prepare("SELECT Initiative.InitID, Initiative.InitName, Comitee.Id FROM Initiative INNER JOIN Comitee ON Initiative.ComiteeID = Comitee.Id");
+        return msgr.query(stmt);
     }
-    public boolean hasVoted(User user){
-        
-        try { 
-            MessageDigest md = null;
-            try {
-                md = MessageDigest.getInstance("SHA-256");
-            } catch (NoSuchAlgorithmException ex) {
-                Logger.getLogger(User.class.getName()).log(Level.SEVERE, null, ex);
-            }
-            byte[] hash = md.digest((user.userid+salt).getBytes());
+
+    public boolean hasVoted(User user) {
+        try {
+            String hash = user.sign(this);
             PreparedStatement stmt = msgr.prepare("SELECT * FROM Vote WHERE Initiative=? AND HashId=?");
             stmt.setLong(1, id);
-            stmt.setString(2, new String(hash));
+            stmt.setString(2, hash);
             ResultSet result = msgr.query(stmt);
             return result.next();
-        } catch (SQLException ex) {
+        } catch (NoSuchAlgorithmException | InvalidKeyException | SQLException ex) {
+            Logger.getLogger(Initiative.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        return false;
+    }
+
+    public boolean addVote(User user) {
+        try {
+            String hash = user.sign(this);
+            PreparedStatement stmt = msgr.prepare("INSERT INTO Vote (Initiative, HashId) VALUES (?, ?)");
+            stmt.setLong(1, id);
+            stmt.setString(2, hash);
+            msgr.update(stmt);
+            msgr.commit();
+            return true;
+        } catch (NoSuchAlgorithmException | InvalidKeyException | SQLException ex) {
             Logger.getLogger(Initiative.class.getName()).log(Level.SEVERE, null, ex);
         }
         return false;
