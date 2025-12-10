@@ -43,6 +43,5 @@ CREATE TABLE Vote(
 
 INSERT INTO Comitee (Id, Password) VALUES ('SVP', '$2a$12$IpRkauytlQYrod2mAW9ZTecLmIKFUYwbNdKTR4MHucMXM/uGwN/H.');
 INSERT INTO Comitee (Id, Password) VALUES ('Green', '');
-INSERT INTO Comitee (Id, Password) VALUES ('Jacqueline Pitre', '');
 
 SET AUTOCOMMIT = 0;
